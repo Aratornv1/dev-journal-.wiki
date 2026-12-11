@@ -22,20 +22,10 @@ Nobody changes the released code directly. A change is made in its own branch, c
 
 **your branch → `dev` → `stage` → `main`**
 
-```mermaid
-gitGraph
-    commit id: "start"
-    branch stage
-    branch dev
-    branch feature/search
-    commit id: "add search"
-    commit id: "add tests"
-    checkout dev
-    merge feature/search id: "PR into dev"
-    checkout stage
-    merge dev id: "PR into stage"
-    checkout main
-    merge stage id: "PR into main"
+```text
+feature/*  ──PR──▶  dev  ──PR──▶  stage  ──PR──▶  main
+                     ▲                              ▲
+                     └──PR──────  hotfix/*  ──────PR┘
 ```
 
 Every arrow is a **pull request** (PR): a request to merge one branch into another. It shows what changed and cannot be merged until the checks pass and a reviewer approves it.
