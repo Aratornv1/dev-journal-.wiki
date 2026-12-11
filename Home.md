@@ -34,11 +34,33 @@ Every arrow is a **pull request** (PR): a request to merge one branch into anoth
 
 ### Permanent branches
 
+These three always exist, and nobody writes to them directly.
+
 | Branch  | What it holds                                    | Gets changes from      |
 |---------|--------------------------------------------------|------------------------|
 | `dev`   | All finished work. New branches start here.      | any branch             |
 | `stage` | A release candidate that is being tested.        | `dev` only             |
 | `main`  | The released version. It must always work.       | `stage` or `hotfix/*`  |
+
+#### What happens in `dev`: finished work is collected
+
+- Every new task starts with a branch created from `dev`.
+- Changes arrive only through a pull request.
+- Before the merge, GitHub runs the checks and a reviewer approves.
+- Changes from different tasks meet here for the first time, so this is where conflicts show up.
+
+#### What happens in `stage`: the rehearsal before a release
+
+- It accepts changes only from `dev`.
+- When enough finished work has collected in `dev`, open a pull request from `dev` into `stage`.
+- After the merge, check the project by hand: does it open, does everything work together?
+- Found a bug? Do not fix it here. Make a `fix/…` branch into `dev` and move it up again.
+
+#### What happens in `main`: the released version
+
+- It accepts only `stage` or a `hotfix/…` branch.
+- It must always work.
+- Only what was already checked on `stage` gets here. The one exception is a hotfix.
 
 ### Temporary branches
 
@@ -53,6 +75,33 @@ You create one for each task and stop using it after the merge.
 
 Write the name in lowercase English with hyphens, and say what the branch does: `feature/post-search`, `fix/login-error`.
 
+### Conditions for a feature branch
+
+Use `feature/…` when you add something new that can wait for the next release.
+
+- It starts from an up-to-date `dev` and merges only into `dev`.
+- One branch, one task.
+- New behaviour comes with tests.
+- The pull request has **no more than 1000 changed lines**. Split a bigger task into several pull requests.
+- It is merged only with green checks and one approval.
+- After the merge, the branch is not used again. The next task gets a new one.
+
+### Conditions for a hotfix branch
+
+Use `hotfix/…` **only** when the released version is broken and cannot wait for a normal release. For example:
+
+- the site does not open
+- users cannot log in
+- there is a security hole
+
+A new feature, a cleanup or a small bug is **not** a hotfix. Use `feature/…` or `fix/…` for those.
+
+- It starts from `main`, not from `dev`.
+- The name must start with `hotfix/`, otherwise the **Source branch** check blocks the pull request into `main`.
+- It contains only the fix, as small as possible, with a test that shows the bug is gone.
+- It needs the same checks and approval as any other change. Urgent does not mean unchecked.
+- It is merged into `main` **and then into `dev`**, so the next release does not bring the bug back.
+
 ## 3. Rules on protected branches
 
 These apply to `dev`, `stage` and `main`, **including the repository owner**.
@@ -64,6 +113,8 @@ These apply to `dev`, `stage` and `main`, **including the repository owner**.
 | New commits cancel the approval   | If you push after the approval, ask for a new review.            |
 | All required checks must pass     | The **Merge** button stays disabled while a check is red.        |
 | No force push, no deletion        | The history of these branches cannot be rewritten.               |
+
+Team agreement: a pull request has **no more than 1000 changed lines** (added plus removed). GitHub does not block this, so check the size before asking for a review.
 
 When merging, always choose **Create a merge commit**, not squash or rebase. The same commits then exist in all three branches, and the next release does not run into false conflicts.
 
@@ -164,6 +215,17 @@ When the checks are green and the PR is approved, press **Merge pull request** (
 git switch dev
 git pull
 ```
+
+### Where the feature is after each step
+
+The merge into `dev` is not the end. The feature reaches `main` only with a [release](#9-release).
+
+| What you did          | `feature/post-search` | `dev` | `stage` | `main` |
+|-----------------------|:---------------------:|:-----:|:-------:|:------:|
+| Committed             | ✅                    |       |         |        |
+| Merged into `dev`     | ✅                    | ✅    |         |        |
+| Merged into `stage`   | ✅                    | ✅    | ✅      |        |
+| Merged into `main`    | ✅                    | ✅    | ✅      | ✅     |
 
 ## 7. Code review
 
